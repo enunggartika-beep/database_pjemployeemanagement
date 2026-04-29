@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management System</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .btn-hover {
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .table-active {
+            background-color: rgba(13, 110, 253, 0.05) !important;
+        }
+
+        .modal.fade .modal-dialog {
+            transition: transform 0.3s ease-out;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+    <div class="container mt-5">
+        <!-- Main Dashboard Card -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-body">
+                <h2 class="card-title mb-4 fw-bold text-primary">Employee Management System</h2>
+                <button class="btn btn-primary mb-3 btn-hover"
+                    onclick="alert('Add functionality not implemented in this UI demo.')">
+                    + Add New Employee
+                </button>
+
+                <h4 class="mt-2 mb-3">All Employees</h4>
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle" id="employeeTable">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Department</th>
+                                <th>Position</th>
+                                <th>Base Salary</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employeeTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Salary Based on Attendance Card (NEW) -->
+        <div class="card shadow-sm mb-5 border-success">
+            <div class="card-header bg-success text-white">
+                <h4 class="card-title mb-0">Salary Based on Attendance</h4>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Employee Name</th>
+                                <th>Base Salary</th>
+                                <th>Present Days</th>
+                                <th>Late Days</th>
+                                <th>Absent Days</th>
+                                <th>Final Salary</th>
+                            </tr>
+                        </thead>
+                        <tbody id="salaryTableBody">
+                            <!-- Populated dynamically via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Modal -->
+    <div class="modal fade" id="attendanceModal" tabindex="-1" aria-labelledby="attendanceModalLabel"
+        aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content border-info">
+                <!-- Modal Header -->
+                <div class="modal-header bg-info text-white">
+                    <h5 class="modal-title fw-bold" id="attendanceModalLabel">Employee Attendance</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                </div>
+
+                <!-- Modal Body -->
+                <div class="modal-body">
+                    <form id="attendanceForm">
+                        <input type="hidden" id="attEmployeeId">
+
+                        <div class="mb-3">
+                            <label for="attEmployeeName" class="form-label fw-bold">Employee Name</label>
+                            <input type="text" class="form-control bg-light" id="attEmployeeName" readonly>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="attDate" class="form-label fw-bold">Date</label>
+                                <input type="date" class="form-control" id="attDate" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="attStatus" class="form-label fw-bold">Status</label>
+                                <select class="form-select" id="attStatus" required>
+                                    <option value="">Select Status...</option>
+                                    <option value="Present">Present</option>
+                                    <option value="Late">Late</option>
+                                    <option value="Absent">Absent</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="attCheckIn" class="form-label fw-bold">Check-in Time</label>
+                                <input type="time" class="form-control" id="attCheckIn">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="attCheckOut" class="form-label fw-bold">Check-out Time</label>
+                                <input type="time" class="form-control" id="attCheckOut">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 btn-hover fw-bold shadow-sm">Submit
+                            Attendance</button>
+                    </form>
+
+                    <hr class="my-4">
+
+                    <h5 class="mb-3 fw-bold text-secondary">Attendance History</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered table-striped" id="historyTable">
+                            <thead class="table-secondary">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Status</th>
+                                    <th>Check-in</th>
+                                    <th>Check-out</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                                <!-- Populated dynamically via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Custom JS Logic for UI (No Backend) -->
+    <script>
+        // --- 1. DUMMY DATA ---
+        let employees = [
+            { id: 1, name: "John Doe", email: "john@example.com", department: "IT", position: "Software Engineer", salary: 3000 },
+            { id: 2, name: "Jane Smith", email: "jane@example.com", department: "HR", position: "HR Manager", salary: 4500 },
+            { id: 3, name: "Alice Johnson", email: "alice@example.com", department: "Finance", position: "Financial Analyst", salary: 3500 }
+        ];
+
+        // Attendance dictionary grouped by employeeId
+        let attendanceRecords = {
+            1: [
+                { date: "2023-10-01", status: "Present", checkIn: "08:00", checkOut: "17:00" },
+                { date: "2023-10-02", status: "Late", checkIn: "09:30", checkOut: "17:00" },
+                { date: "2023-10-03", status: "Absent", checkIn: "", checkOut: "" }
+            ],
+            2: [],
+            3: []
+        };
+
+        // State variables
+        let selectedEmployeeId = null;
+        const modalElement = document.getElementById('attendanceModal');
+        const attendanceModal = new bootstrap.Modal(modalElement);
+
+        // --- 2. UTILITY FUNCTIONS ---
+        function getStatusBadge(status) {
+            if (status === 'Present') return '<span class="badge bg-success">Present</span>';
+            if (status === 'Late') return '<span class="badge bg-warning text-dark">Late</span>';
+            if (status === 'Absent') return '<span class="badge bg-danger">Absent</span>';
+            return '';
+        }
+
+        // --- 3. RENDERING TABLES ---
+        function renderTables() {
+            const empTbody = document.getElementById('employeeTableBody');
+            const salTbody = document.getElementById('salaryTableBody');
+
+            empTbody.innerHTML = '';
+            salTbody.innerHTML = '';
+
+            employees.forEach(emp => {
+                // ---- A. Employee Table Row ----
+                const tr = document.createElement('tr');
+                if (emp.id === selectedEmployeeId) tr.classList.add('table-active'); // Highlight active employee
+
+                tr.innerHTML = `
+            <td>${emp.id}</td>
+            <td class="fw-semibold">${emp.name}</td>
+            <td>${emp.email}</td>
+            <td><span class="badge bg-info text-dark px-2 py-1">${emp.department}</span></td>
+            <td><span class="badge bg-warning text-dark px-2 py-1">${emp.position}</span></td>
+            <td>$${emp.salary.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+            <td>
+                <button class="btn btn-sm btn-outline-secondary btn-hover m-1" onclick="alert('Edit action')">Edit</button>
+                <button class="btn btn-sm btn-outline-danger btn-hover m-1" onclick="alert('Delete action')">Delete</button>
+                <button class="btn btn-sm btn-info text-white btn-hover fw-bold m-1 shadow-sm" onclick="openAttendanceModal(${emp.id})">Attendance</button>
+            </td>
+        `;
+                empTbody.appendChild(tr);
+
+                // ---- B. Salary Calculation & Table Row ----
+                const records = attendanceRecords[emp.id] || [];
+                let presentDays = 0, lateDays = 0, absentDays = 0;
+
+                records.forEach(r => {
+                    if (r.status === 'Present') presentDays++;
+                    else if (r.status === 'Late') lateDays++;
+                    else if (r.status === 'Absent') absentDays++;
+                });
+
+                // Rules: Assume 30 working days total.
+                const dailySalary = emp.salary / 30;
+                const finalSalary = (presentDays * dailySalary) + (lateDays * dailySalary * 0.9);
+
+                const salTr = document.createElement('tr');
+                if (emp.id === selectedEmployeeId) salTr.classList.add('table-active'); // Highlight active employee
+
+                salTr.innerHTML = `
+            <td class="fw-semibold">${emp.name}</td>
+            <td>$${emp.salary.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+            <td class="text-success fw-bold">${presentDays}</td>
+            <td class="text-warning fw-bold">${lateDays}</td>
+            <td class="text-danger fw-bold">${absentDays}</td>
+            <td class="fw-bold text-success fs-5">$${finalSalary.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
+        `;
+                salTbody.appendChild(salTr);
+            });
+        }
+
+        function renderHistoryTable(empId) {
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+            const records = attendanceRecords[empId] || [];
+
+            if (records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">No attendance records found for this employee.</td></tr>';
+                return;
+            }
+
+            // Sort descending by date (newest first)
+            const sorted = [...records].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            sorted.forEach(r => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+            <td>${r.date}</td>
+            <td>${getStatusBadge(r.status)}</td>
+            <td>${r.checkIn || '-'}</td>
+            <td>${r.checkOut || '-'}</td>
+        `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // --- 4. INTERACTIVITY & EVENTS ---
+        function openAttendanceModal(empId) {
+            selectedEmployeeId = empId;
+            const emp = employees.find(e => e.id === empId);
+
+            // Autofill data
+            document.getElementById('attEmployeeId').value = emp.id;
+            document.getElementById('attEmployeeName').value = emp.name;
+            document.getElementById('attDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('attStatus').value = '';
+            document.getElementById('attCheckIn').value = '';
+            document.getElementById('attCheckOut').value = '';
+
+            renderHistoryTable(empId);
+            renderTables(); // Re-render to show highlighted row
+            attendanceModal.show();
+        }
+
+        document.getElementById('attendanceForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+
+            const empId = parseInt(document.getElementById('attEmployeeId').value);
+            const date = document.getElementById('attDate').value;
+            const status = document.getElementById('attStatus').value;
+            const checkIn = document.getElementById('attCheckIn').value;
+            const checkOut = document.getElementById('attCheckOut').value;
+
+            // Create or update attendance record for the date
+            const existingIndex = attendanceRecords[empId].findIndex(r => r.date === date);
+            if (existingIndex >= 0) {
+                attendanceRecords[empId][existingIndex] = { date, status, checkIn, checkOut };
+            } else {
+                attendanceRecords[empId].push({ date, status, checkIn, checkOut });
+            }
+
+            // Update UI immediately
+            renderHistoryTable(empId);
+            renderTables();
+
+            // Show brief feedback inside modal (optional enhancement)
+            const btn = this.querySelector('button[type="submit"]');
+            const originalText = btn.innerText;
+            btn.innerText = "Saved Successfully!";
+            btn.classList.replace('btn-primary', 'btn-success');
+
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.classList.replace('btn-success', 'btn-primary');
+                // Clear input except date
+                document.getElementById('attStatus').value = '';
+                document.getElementById('attCheckIn').value = '';
+                document.getElementById('attCheckOut').value = '';
+            }, 1500);
+        });
+
+        // Clear selection and re-render when modal closes
+        modalElement.addEventListener('hidden.bs.modal', function () {
+            selectedEmployeeId = null;
+            renderTables();
+        });
+
+        // --- 5. INITIALIZE ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTables();
+        });
+    </script>
+</body>
+
+</html>
